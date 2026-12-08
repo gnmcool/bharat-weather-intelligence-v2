@@ -1,7 +1,8 @@
 """Bharat Weather Intelligence V2 API (/api/v2).
 
 A separate service. It reads CORE only through CORE's public /api/v1 over HTTP and never
-changes CORE. Endpoints: /events, /evidence, /region/india/risks, /health.
+changes CORE. Endpoints: /events, /evidence, /region/india/risks, /air/india, /air/point, /health.
+Air quality is not CORE data: it comes from the CAMS model via Open-Meteo (app/air.py).
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from .core_client import CoreError, cache, core
 from .events import build_events
 from .evidence import build_evidence
 from .region import build_india_risks
+from . import air
 
 VERSION = "m2"
 app = FastAPI(title="Bharat Weather Intelligence V2 API", version=VERSION,
@@ -96,12 +98,41 @@ async def india_risks():
         return out
 
 
+def _air_fail(e: "air.AirError"):
+    raise HTTPException(status_code=502, detail={"error": "Air-quality source request failed", "status": e.status,
+                                                 "message": e.message, "note": "No substitute data is returned."})
+
+
+def _cached_json(body: dict, max_age: int) -> JSONResponse:
+    return JSONResponse(body, headers={"Cache-Control": f"public, max-age=600, s-maxage={max_age}, stale-while-revalidate=3600"})
+
+
+@app.get("/api/v2/air/india")
+async def air_india():
+    try:
+        out = await air.air_cache.get("india", air.AIR_TTL, air.india_grid)
+    except air.AirError as e:
+        _air_fail(e)
+    return _cached_json(out, int(air.AIR_TTL))
+
+
+@app.get("/api/v2/air/point")
+async def air_point(lat: float = Query(..., ge=-90, le=90), lon: float = Query(..., ge=-180, le=180)):
+    la, lo = round(lat, 1), round(lon, 1)
+    try:
+        out = await air.air_cache.get(f"pt:{la}:{lo}", 3600, lambda: air.point(la, lo))
+    except air.AirError as e:
+        _air_fail(e)
+    return _cached_json(out, 3600)
+
+
 @app.get("/")
 async def root():
-    return {"service": "bwi-api-v2", "version": VERSION, "endpoints": ["/api/v2/health", "/api/v2/events", "/api/v2/evidence", "/api/v2/region/india/risks"],
+    return {"service": "bwi-api-v2", "version": VERSION, "endpoints": ["/api/v2/health", "/api/v2/events", "/api/v2/evidence", "/api/v2/region/india/risks", "/api/v2/air/india", "/api/v2/air/point"],
             "core_api_base": core.base, "docs": "/docs"}
 
 
 def _reset_for_tests():
     cache.clear()
+    air.air_cache.clear()
     _india.clear()

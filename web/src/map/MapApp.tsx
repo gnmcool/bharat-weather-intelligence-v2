@@ -258,7 +258,7 @@ export default function MapApp() {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-bg text-text" data-testid="map-app">
-      <div ref={el} className="absolute inset-0" />
+      <div ref={el} style={{ position: "absolute", inset: 0 }} />
       <canvas ref={cv} className="pointer-events-none absolute inset-0" />
 
       {/* top bar */}

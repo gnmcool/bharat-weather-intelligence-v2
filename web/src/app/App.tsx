@@ -9,7 +9,7 @@ import Home from "../pages/Home";
 import RisksPage from "../pages/Risks";
 
 // Heavier screens load on demand (map engine, charts)
-const MapExplorer = lazy(() => import("../map/MapExplorer"));
+const MapApp = lazy(() => import("../map/MapApp"));
 const ForecastPage = lazy(() => import("../pages/Forecast"));
 const InsightsPage = lazy(() => import("../pages/Insights"));
 const Loading = () => <div className="h-40 animate-pulse rounded-xl bg-surface" aria-busy="true" />;
@@ -39,6 +39,9 @@ export default function App() {
       navigate({ screen, mode }); // drop the coordinates from the address bar
     }
   }, [route.lat, route.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The map is the app's front page: full screen, no header (Windy-style).
+  if (screen === "map") return <Suspense fallback={<div className="fixed inset-0 bg-bg" />}><MapApp /></Suspense>;
 
   return (
     <div className="min-h-full pb-20 lg:pb-8">
@@ -76,7 +79,6 @@ export default function App() {
       <main className="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6">
         <Suspense fallback={<Loading />}>
           {screen === "home" && <Home mode={mode} />}
-          {screen === "map" && <MapExplorer className="h-[calc(100vh-190px)] min-h-[480px]" />}
           {screen === "risks" && <RisksPage mode={mode} />}
           {screen === "forecast" && <ForecastPage mode={mode} />}
           {screen === "insights" && <InsightsPage mode={mode} />}

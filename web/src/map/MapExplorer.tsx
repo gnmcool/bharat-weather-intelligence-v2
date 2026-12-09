@@ -99,7 +99,7 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
 
   return (
     <div className={`relative overflow-hidden rounded-xl border border-line ${className}`}>
-      <WeatherMap className="h-full w-full" field={field && pal ? { data: field, palette: pal } : null} fieldOpacity={eo ? 0.35 : riskFill ? 0.25 : 0.72}
+      <WeatherMap className="h-full w-full" field={field && pal && !aqOn ? { data: field, palette: pal } : null} fieldOpacity={eo ? 0.35 : riskFill ? 0.25 : 0.72}
         districtFill={riskFill ?? alertFill} districtOutline={officialAsOutline} eo={eo} fires={firesOn && fires.state === "ok" ? (fires.data as unknown as GeoJSON.FeatureCollection) : null}
         stations={aqGeo} onStationClick={(i) => { if (aq.state === "ok") { setPoint(null); setRiskPick(null); setAqPick(aq.data.stations[i]); } }}
         marker={point ?? { lat: place.lat, lon: place.lon }} onClick={(lat, lon) => { setRiskPick(null); setAqPick(null); setPoint({ lat, lon }); }} interactive
@@ -177,13 +177,14 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
           )}
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[11.5px] text-muted">
             <span className="font-medium text-text" data-testid="map-time">{times.length ? istDateTime(times[idx]) : "Loading forecast times…"}</span>
-            {pal && (
+            {pal && !aqOn && (
               <span className="flex items-center gap-2">
                 <span className="h-2 w-28 rounded-full" style={{ background: cssGradient(pal) }} />
                 {pal.ticks[0]}–{pal.ticks[pal.ticks.length - 1]} {pal.unit}
               </span>
             )}
             {meta.state === "ok" && <span data-testid="map-source">{meta.data.source} · {meta.data.model} · run {runLabel(meta.data.issue_time)}</span>}
+            {aqOn && <span>Weather layer hidden while air quality is on</span>}
             {fieldErr && <span className="text-red-300">Field unavailable: {fieldErr}</span>}
           </div>
         </div>

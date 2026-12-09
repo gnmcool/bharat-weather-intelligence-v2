@@ -84,8 +84,16 @@ export function renderFieldSmooth(f: CoreGridField, p: Palette, scale = 8, feath
       const lon = w + (col / (W - 1)) * (e - w);
       const fade = Math.max(0, Math.min(fadeY, Math.min(lon - w, e - lon) / feather));
       const sm = fade * fade * (3 - 2 * fade);
-      const col4 = colorAt(p, v);
-      img.data[k] = col4[0]; img.data[k + 1] = col4[1]; img.data[k + 2] = col4[2]; img.data[k + 3] = col4[3] * sm;
+      // soft threshold instead of a hard cut where a palette clears low values (rain, cloud)
+      let ramp = 1;
+      let vv = v;
+      if (p.clearBelow !== undefined) {
+        const t = Math.max(0, Math.min(1, v / (p.clearBelow * 3)));
+        ramp = t * t * (3 - 2 * t);
+        vv = Math.max(v, p.clearBelow);
+      }
+      const col4 = colorAt(p, vv);
+      img.data[k] = col4[0]; img.data[k + 1] = col4[1]; img.data[k + 2] = col4[2]; img.data[k + 3] = col4[3] * sm * ramp;
     }
   }
   ctx.putImageData(img, 0, 0);

@@ -28,7 +28,7 @@ export interface Route {
 export function parseHash(h = location.hash): Route {
   const [path, query] = h.replace(/^#\/?/, "").split("?");
   const q = new URLSearchParams(query ?? "");
-  const screen = (SCREENS.find((s) => s.id === path)?.id ?? "home") as Screen;
+  const screen = (SCREENS.find((s) => s.id === path)?.id ?? (path === "" ? "map" : "home")) as Screen;
   const mode = (MODES.find((m) => m.id === q.get("mode"))?.id ?? "citizen") as Mode;
   const lat = q.get("lat") ? Number(q.get("lat")) : undefined;
   const lon = q.get("lon") ? Number(q.get("lon")) : undefined;

@@ -18,7 +18,7 @@ from .core_client import CoreError, cache, core
 from .events import build_events
 from .evidence import build_evidence
 from .region import build_india_risks
-from . import air
+from . import air, cpcb
 
 VERSION = "m2"
 app = FastAPI(title="Bharat Weather Intelligence V2 API", version=VERSION,
@@ -124,6 +124,15 @@ async def air_point(lat: float = Query(..., ge=-90, le=90), lon: float = Query(.
     except air.AirError as e:
         _air_fail(e)
     return _cached_json(out, 3600)
+
+
+@app.get("/api/v2/air/stations/probe")
+async def air_stations_probe():
+    # Temporary: preview-only shape check of the CPCB feed. Removed before merge.
+    try:
+        return await cpcb.probe()
+    except cpcb.StationError as e:
+        raise HTTPException(status_code=502, detail={"error": "CPCB station request failed", "status": e.status, "message": e.message})
 
 
 @app.get("/")

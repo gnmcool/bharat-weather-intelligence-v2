@@ -17,7 +17,7 @@ import { cached, useCore } from "../lib/useCore";
 import { v2 } from "../v2-api/client";
 import type { V2Station, V2Stations } from "../v2-api/types";
 import { AQ_CATS, AQ_COLOR, km, POLLUTANT_LABEL, stationsGeoJSON } from "./aq";
-import { renderField, sample } from "./field";
+import { renderFieldSmooth, sample } from "./field";
 import { cssGradient, PALETTES, type Palette } from "./palettes";
 import { WindParticles } from "./particles";
 
@@ -149,7 +149,7 @@ export default function MapApp() {
       setFieldNow(f);
       const key = `${layer}:${t}`;
       let url = imgCache.current.get(key);
-      const r = renderField(f, pal);
+      const r = renderFieldSmooth(f, pal);
       if (!url) { url = r.url; imgCache.current.set(key, url); }
       const back = front.current === "A" ? "B" : "A";
       (m.getSource(`f${back}`) as ImageSource).updateImage({ url, coordinates: r.coords });

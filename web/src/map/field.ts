@@ -53,3 +53,41 @@ export function sample(f: CoreGridField, lat: number, lon: number): number | nul
   const [a, b, c, d] = q as number[];
   return a * (1 - tx) * (1 - ty) + b * tx * (1 - ty) + c * (1 - tx) * ty + d * tx * ty;
 }
+
+/** Smooth rendering for the full-screen map: bilinear upsampling in both directions and a soft fade at the
+ *  edge of the data box (feather, in degrees), so no hard rectangle shows. Display only. */
+export function renderFieldSmooth(f: CoreGridField, p: Palette, scale = 8, feather = 3): { url: string; coords: [[number, number], [number, number], [number, number], [number, number]] } {
+  const [w, s, e, n] = f.bbox;
+  const W = (f.nx - 1) * scale + 1;
+  const H = (f.ny - 1) * scale * 2;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d")!;
+  const img = ctx.createImageData(W, H);
+  const yN = mercY(n), yS = mercY(s);
+  const g = (i: number, j: number) => f.values[j * f.nx + i];
+  for (let row = 0; row < H; row++) {
+    const lat = invMercY(yN - ((row + 0.5) / H) * (yN - yS));
+    const fy = ((lat - s) / (n - s)) * (f.ny - 1);
+    const j = Math.max(0, Math.min(f.ny - 2, Math.floor(fy)));
+    const ty = Math.min(1, Math.max(0, fy - j));
+    const fadeY = Math.min(1, Math.min(lat - s, n - lat) / feather);
+    for (let col = 0; col < W; col++) {
+      const fx = col / scale;
+      const i = Math.min(f.nx - 2, Math.floor(fx));
+      const tx = fx - i;
+      const a = g(i, j), b = g(i + 1, j), c = g(i, j + 1), d = g(i + 1, j + 1);
+      const k = (row * W + col) * 4;
+      if (a === null || b === null || c === null || d === null) { img.data[k + 3] = 0; continue; }
+      const v = a * (1 - tx) * (1 - ty) + b * tx * (1 - ty) + c * (1 - tx) * ty + d * tx * ty;
+      const lon = w + (col / (W - 1)) * (e - w);
+      const fade = Math.max(0, Math.min(fadeY, Math.min(lon - w, e - lon) / feather));
+      const sm = fade * fade * (3 - 2 * fade);
+      const col4 = colorAt(p, v);
+      img.data[k] = col4[0]; img.data[k + 1] = col4[1]; img.data[k + 2] = col4[2]; img.data[k + 3] = col4[3] * sm;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { url: cv.toDataURL("image/png"), coords: [[w, n], [e, n], [e, s], [w, s]] };
+}

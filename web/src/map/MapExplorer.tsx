@@ -1,4 +1,4 @@
-import { Flame, Layers, ShieldAlert, TriangleAlert, X } from "lucide-react";
+import { Flame, Layers, ShieldAlert, TriangleAlert, Wind, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { core } from "../core-api/client";
 import type { CoreEoLayer, CoreFires, CoreGridField, CoreGridMeta, CoreOfficialWarning } from "../core-api/types";
@@ -10,7 +10,8 @@ import { EvidenceButton, LevelDot } from "../components/ui";
 import { LEVEL } from "../lib/present";
 import { hazardFill, LEVEL_FILL, OFFICIAL_OUTLINE, openDistrictEvidence } from "../modes/IndiaRisks";
 import { v2 } from "../v2-api/client";
-import type { V2District, V2IndiaRisks } from "../v2-api/types";
+import type { V2District, V2IndiaRisks, V2Station, V2Stations } from "../v2-api/types";
+import { AQ_CATS, AQ_COLOR, POLLUTANT_LABEL, stationsGeoJSON } from "./aq";
 import { sample } from "./field";
 import { cssGradient, PALETTES } from "./palettes";
 import WeatherMap from "./WeatherMap";
@@ -38,6 +39,11 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
   const warnings = useCore<CoreOfficialWarning[]>(alertsOn ? "warnings" : null, core.warnings);
   const eoLayers = useCore<CoreEoLayer[]>(eoId ? "eo-layers" : null, core.earthobsLayers);
   const fires = useCore<CoreFires>(firesOn ? "fires" : null, core.fires);
+  // Air quality: measured CPCB station readings (api-v2 /air/stations)
+  const [aqOn, setAqOn] = useState(false);
+  const [aqPick, setAqPick] = useState<V2Station | null>(null);
+  const aq = useCore<V2Stations>(aqOn ? "v2:air-stations" : null, v2.airStations);
+  const aqGeo = useMemo(() => (aqOn && aq.state === "ok" ? stationsGeoJSON(aq.data.stations) : null), [aqOn, aq]);
 
   const times = meta.state === "ok" ? meta.data.times : [];
   const nowIdx = useMemo(() => {
@@ -95,7 +101,8 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
     <div className={`relative overflow-hidden rounded-xl border border-line ${className}`}>
       <WeatherMap className="h-full w-full" field={field && pal ? { data: field, palette: pal } : null} fieldOpacity={eo ? 0.35 : riskFill ? 0.25 : 0.72}
         districtFill={riskFill ?? alertFill} districtOutline={officialAsOutline} eo={eo} fires={firesOn && fires.state === "ok" ? (fires.data as unknown as GeoJSON.FeatureCollection) : null}
-        marker={point ?? { lat: place.lat, lon: place.lon }} onClick={(lat, lon) => { setRiskPick(null); setPoint({ lat, lon }); }} interactive
+        stations={aqGeo} onStationClick={(i) => { if (aq.state === "ok") { setPoint(null); setRiskPick(null); setAqPick(aq.data.stations[i]); } }}
+        marker={point ?? { lat: place.lat, lon: place.lon }} onClick={(lat, lon) => { setRiskPick(null); setAqPick(null); setPoint({ lat, lon }); }} interactive
         onDistrictClick={riskFill ? (id, _s, _n, lat, lon) => {
           const x = riskById?.get(id);
           if (x && riskHazard && (riskHazard === "any" ? x.max_level : x.levels[riskHazard]) >= 1) { setPoint(null); setRiskPick(x); }
@@ -122,6 +129,17 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
                 <EvidenceButton key={k} label={`Evidence: ${k}`} onClick={() => openDistrictEvidence(openEvidence, riskPick, k)} />
               ))}
             </div>
+          </div>
+        )}
+        {aqPick && <StationCard s={aqPick} onClose={() => setAqPick(null)} />}
+        {aqOn && !aqPick && aq.state === "ok" && (
+          <div className="pointer-events-auto self-start rounded-lg border border-line bg-surface/95 px-2.5 py-1.5 text-[11px] shadow-xl" data-testid="aq-legend">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-medium text-text">Air quality (AQI)</span>
+              {AQ_CATS.map((c) => <span key={c.name} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />{c.name}</span>)}
+              <span className="inline-flex items-center gap-1 text-muted"><span className="h-2.5 w-2.5 rounded-full bg-slate-500" />No current reading</span>
+            </div>
+            <div className="mt-0.5 text-muted">{aq.data.with_aqi} of {aq.data.count} CPCB stations reporting · measured, not a forecast · tap a dot</div>
           </div>
         )}
         {point && (
@@ -195,6 +213,13 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
               {risks.state === "ok" && <p data-testid="risk-layer-count" data-count={Object.keys(riskFill ?? {}).length}><TriangleAlert size={11} className="inline" /> {Object.keys(riskFill ?? {}).length} districts with system-assessed risk at their representative forecast point. Conditions may vary within a district. Official alerts: dashed outline. Click a coloured district for evidence.</p>}
             </div>
           )}
+          <div className="mt-3 text-[11.5px] uppercase tracking-wide text-muted">Air quality</div>
+          <label className="mt-1 flex items-center gap-2" data-testid="aq-toggle"><input type="checkbox" checked={aqOn} onChange={(e) => { setAqOn(e.target.checked); setAqPick(null); }} />
+            <Wind size={14} className="text-sky-300" /> Air quality — CPCB stations (measured)
+          </label>
+          {aqOn && aq.state === "loading" && <p className="ml-6 text-[11px] text-muted">Loading station readings…</p>}
+          {aqOn && aq.state === "error" && <p className="ml-6 text-[11px] text-red-300">Unavailable: {aq.message}. No substitute data is shown.</p>}
+          {aqOn && aq.state === "ok" && <p className="ml-6 text-[11px] text-muted">India AQI (CPCB scale) at monitoring stations, hourly. Away from a station the air can differ.</p>}
           <div className="mt-3 text-[11.5px] uppercase tracking-wide text-muted">Official</div>
           <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={alertsOn} onChange={(e) => setAlertsOn(e.target.checked)} />
             <ShieldAlert size={14} className="text-official" /> Districts with official alerts
@@ -221,6 +246,39 @@ export default function MapExplorer({ compact = false, className = "" }: { compa
           {meta.state === "ok" && <p className="mt-3 text-[11px] text-muted">{meta.data.resolution_note}</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+function StationCard({ s, onClose }: { s: V2Station; onClose: () => void }) {
+  const live = s.aqi !== null && !s.stale;
+  const cat = AQ_CATS.find((c) => c.name === s.category);
+  const subs = Object.entries(s.sub_index).sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="pointer-events-auto self-start rounded-lg border border-line bg-surface/95 p-3 text-[12.5px] shadow-xl" data-testid="aq-card">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-300">Air quality · CPCB station (measured)</div>
+          <div className="font-medium">{s.station}</div>
+          {live && cat ? (
+            <div className="mt-1 flex items-center gap-2">
+              <span className="rounded-md px-2 py-0.5 text-[17px] font-semibold tabular-nums text-black" style={{ background: AQ_COLOR[cat.name] }}>{s.aqi}</span>
+              <span className="font-medium">{cat.name}</span>
+              {s.prominent && <span className="text-muted">· driven by {POLLUTANT_LABEL[s.prominent] ?? s.prominent}</span>}
+            </div>
+          ) : (
+            <div className="mt-1 text-muted">{s.stale ? "No current reading (last report is more than 3 hours old)." : s.reason ?? "No AQI available."}</div>
+          )}
+          {live && cat && <p className="mt-1 max-w-[300px] text-muted">{cat.advice}</p>}
+          {subs.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-x-2.5 text-[11.5px] text-muted">
+              {subs.map(([k, v]) => <span key={k} className="tabular-nums">{POLLUTANT_LABEL[k] ?? k} {v}</span>)}
+            </div>
+          )}
+          <div className="mt-1 text-[11px] text-muted">Sub-index per pollutant (24-h average; 8-h for CO, ozone). {s.last_update ? `Updated ${istDateTime(s.last_update)}.` : ""} Source: CPCB via data.gov.in.</div>
+        </div>
+        <button onClick={onClose} aria-label="Close"><X size={15} className="text-muted" /></button>
+      </div>
     </div>
   );
 }

@@ -19,6 +19,9 @@ export interface WeatherMapProps {
   highlightState?: string | null;
   eo?: CoreEoLayer | null;
   fires?: GeoJSON.FeatureCollection | null;
+  /** air-quality station points: properties {i, color, live} */
+  stations?: GeoJSON.FeatureCollection | null;
+  onStationClick?: (i: number) => void;
   marker?: { lat: number; lon: number } | null;
   flyTo?: { lat: number; lon: number; zoom?: number } | null;
   onClick?: (lat: number, lon: number) => void;
@@ -67,7 +70,18 @@ export default function WeatherMap(p: WeatherMapProps) {
       m.addSource("fires", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "fires", type: "circle", source: "fires", layout: { visibility: "none" },
         paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2, 8, 4], "circle-color": ["interpolate", ["linear"], ["get", "frp"], 0, "#ffd166", 20, "#f77f00", 80, "#d62828"], "circle-stroke-color": "#1b1b1b", "circle-stroke-width": 0.5 } });
+      m.addSource("aq", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      m.addLayer({ id: "aq", type: "circle", source: "aq", layout: { visibility: "none", "circle-sort-key": ["get", "aqi"] },
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, ["case", ["==", ["get", "live"], 1], 4.5, 3], 9, 9],
+          "circle-color": ["get", "color"], "circle-stroke-color": "#0b1220", "circle-stroke-width": 1, "circle-opacity": ["case", ["==", ["get", "live"], 1], 0.95, 0.55] } });
+      m.on("mouseenter", "aq", () => { m.getCanvas().style.cursor = "pointer"; });
+      m.on("mouseleave", "aq", () => { m.getCanvas().style.cursor = ""; });
       m.on("click", (e) => {
+        if (cb.current.onStationClick && m.getLayoutProperty("aq", "visibility") === "visible") {
+          const pad = 6;
+          const hit = m.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ["aq"] })[0];
+          if (hit) { cb.current.onStationClick(Number(hit.properties.i)); return; }
+        }
         const f = m.queryRenderedFeatures(e.point, { layers: ["district-fill"] })[0];
         if (f && cb.current.onDistrictClick) cb.current.onDistrictClick(String(f.properties.id), String(f.properties.state_slug), String(f.properties.district), e.lngLat.lat, e.lngLat.lng);
         else cb.current.onClick?.(e.lngLat.lat, e.lngLat.lng);
@@ -139,6 +153,13 @@ export default function WeatherMap(p: WeatherMapProps) {
     m.setLayoutProperty("fires", "visibility", p.fires ? "visible" : "none");
     if (p.fires) (m.getSource("fires") as GeoJSONSource).setData(p.fires);
   }, [ready, p.fires]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!ready || !m) return;
+    m.setLayoutProperty("aq", "visibility", p.stations ? "visible" : "none");
+    if (p.stations) (m.getSource("aq") as GeoJSONSource).setData(p.stations);
+  }, [ready, p.stations]);
 
   useEffect(() => {
     const m = map.current;

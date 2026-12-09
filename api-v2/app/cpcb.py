@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
+
+from .naqi import category
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 BASE = os.getenv("DATA_GOV_IN_BASE", "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69")
 PAGE = 1000
@@ -95,10 +99,42 @@ def stations(recs: list[dict]) -> list[dict]:
     return list(by.values())
 
 
-async def probe(transport: httpx.AsyncBaseTransport | None = None) -> dict:
-    """Temporary preview-only check of the feed's shape. Returns no key material."""
+NAQI_POLLUTANTS = ("pm10", "pm2_5", "no2", "so2", "co", "o3", "nh3")
+STALE_H = 3
+
+
+def _ist(ts: str | None) -> datetime | None:
+    try:
+        return datetime.strptime(ts or "", "%d-%m-%Y %H:%M:%S").replace(tzinfo=IST)
+    except ValueError:
+        return None
+
+
+def station_aqi(st: dict, now: datetime | None = None) -> dict:
+    """CPCB publishes each pollutant's sub-index; station AQI is the highest of them (CPCB rule: at least three
+    pollutants, one of them PM2.5 or PM10)."""
+    subs = {k: v["avg"] for k, v in st["pollutants"].items() if k in NAQI_POLLUTANTS and v.get("avg") is not None}
+    ok = len(subs) >= 3 and ("pm2_5" in subs or "pm10" in subs)
+    aqi = prominent = None
+    if ok:
+        prominent = max(subs, key=lambda k: subs[k])
+        aqi = int(round(subs[prominent]))
+    t = _ist(st.get("last_update"))
+    now = now or datetime.now(IST)
+    stale = t is None or (now - t).total_seconds() > STALE_H * 3600
+    return {"station": st["station"], "city": st["city"], "state": st["state"], "lat": st["lat"], "lon": st["lon"],
+            "last_update": t.isoformat() if t else None, "stale": stale,
+            "aqi": aqi, "category": category(aqi) if aqi is not None else None, "prominent": prominent,
+            "sub_index": {k: int(round(v)) for k, v in subs.items()},
+            "reason": None if ok else "Fewer than three pollutants reported, or no PM2.5/PM10: CPCB does not compute an AQI."}
+
+
+async def india_stations(transport: httpx.AsyncBaseTransport | None = None) -> dict:
     recs, meta = await raw_records(transport)
-    st = stations(recs)
-    pick = [s for s in st if (s["city"] or "") in ("Delhi", "Mumbai", "Ahmedabad", "Kolkata", "Chennai")][:12]
-    return {"meta": meta, "records": len(recs), "stations": len(st), "sample_raw": recs[:3], "sample_stations": pick,
+    now = datetime.now(IST)
+    out = sorted((station_aqi(s, now) for s in stations(recs)), key=lambda x: (x["state"] or "", x["city"] or "", x["station"] or ""))
+    return {"stations": out, "count": len(out), "with_aqi": sum(1 for x in out if x["aqi"] is not None and not x["stale"]),
+            "index": "India National AQI (CPCB). Values are CPCB's published pollutant sub-indices (24-hour averages; 8-hour for CO and O3); station AQI is the highest sub-index.",
+            "source": SOURCE, "licence": LICENCE, "dataset_updated": meta.get("updated_date"),
+            "note": f"Measured at CPCB/SPCB stations. Readings older than {STALE_H} hours are marked stale and not coloured.",
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

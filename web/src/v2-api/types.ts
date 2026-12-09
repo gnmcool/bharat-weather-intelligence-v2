@@ -77,3 +77,12 @@ export interface V2IndiaRisks {
   coverage: { states: number; states_failed: { state: string; state_slug: string; expected_districts: number; error: string }[]; districts_expected: number; districts_received: number; complete: boolean };
   districts: V2District[]; limitations: string[]; sources: { provider: string; source: string; note?: string }[];
 }
+
+// Air quality: CPCB stations via data.gov.in (api-v2/app/cpcb.py). Measured values.
+export interface V2Station {
+  station: string; city: string | null; state: string | null; lat: number; lon: number;
+  last_update: string | null; stale: boolean;
+  aqi: number | null; category: string | null; prominent: string | null;
+  sub_index: Record<string, number>; reason: string | null;
+}
+export interface V2Stations { stations: V2Station[]; count: number; with_aqi: number; index: string; source: string; licence: string; note: string; dataset_updated: string | null; fetched_at: string }

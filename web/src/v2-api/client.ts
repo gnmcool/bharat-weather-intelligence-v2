@@ -2,7 +2,7 @@
 // for anything the V2 API does not add. Failures carry the endpoint and are shown as such (no substitute data).
 import { config } from "../config";
 import { CoreApiError } from "../core-api/client";
-import type { V2Events, V2Evidence, V2IndiaRisks } from "./types";
+import type { V2Events, V2Evidence, V2IndiaRisks, V2Stations } from "./types";
 
 type Params = Record<string, string | number | undefined | null>;
 
@@ -34,4 +34,5 @@ export const v2 = {
   events: (p: PointRef) => get<V2Events>("/events", { lat: p.lat, lon: p.lon, name: p.name, taluka: p.taluka }),
   evidence: (p: PointRef, risk: string) => get<V2Evidence>("/evidence", { lat: p.lat, lon: p.lon, name: p.name, taluka: p.taluka, risk }),
   indiaRisks: () => get<V2IndiaRisks>("/region/india/risks", undefined, 180000),
+  airStations: () => get<V2Stations>("/air/stations", undefined, 90000),
 };

@@ -71,3 +71,64 @@ def test_failure_is_502_without_data(client, monkeypatch):
 
 def test_bad_params(client):
     assert client.get("/api/v2/air/point", params={"lat": 123, "lon": 72}).status_code == 422
+
+
+# ---- CPCB stations (data.gov.in), mocked ----
+from datetime import datetime, timedelta, timezone
+
+from app import cpcb
+
+IST = timezone(timedelta(hours=5, minutes=30))
+SECRET = "test-key-0000"
+
+
+def _rec(station, pol, avg, when, city="Delhi", lat="28.6", lon="77.2"):
+    return {"country": "India", "state": "Delhi", "city": city, "station": station, "last_update": when,
+            "latitude": lat, "longitude": lon, "pollutant_id": pol, "min_value": "1", "max_value": "999", "avg_value": avg}
+
+
+def _cpcb_handler(req):
+    assert req.url.params["api-key"] == SECRET
+    now = datetime.now(IST).strftime("%d-%m-%Y %H:00:00")
+    old = (datetime.now(IST) - timedelta(hours=6)).strftime("%d-%m-%Y %H:00:00")
+    recs = [_rec("Pusa", p, v, now) for p, v in (("PM2.5", "237"), ("PM10", "209"), ("NO2", "18"), ("OZONE", "13"), ("CO", "91"))]
+    recs += [_rec("Two only", p, v, now, lat="28.7") for p, v in (("PM2.5", "120"), ("NO2", "30"))]
+    recs += [_rec("Old", p, v, old, lat="28.8") for p, v in (("PM2.5", "90"), ("PM10", "80"), ("NO2", "20"))]
+    recs += [_rec("NA", "PM10", "NA", now, lat="NA")]
+    off = int(req.url.params["offset"])
+    return httpx.Response(200, json={"title": "t", "updated_date": "2026-12-09T09:02:45Z", "total": len(recs), "count": len(recs),
+                                     "records": recs if off == 0 else []})
+
+
+@pytest.fixture
+def cpcb_client(monkeypatch):
+    monkeypatch.setenv("DATA_GOV_IN_KEY", SECRET)
+    monkeypatch.setattr(cpcb, "TRANSPORT", httpx.MockTransport(_cpcb_handler))
+    main._reset_for_tests()
+    return TestClient(main.app)
+
+
+def test_stations(cpcb_client):
+    r = cpcb_client.get("/api/v2/air/stations")
+    assert r.status_code == 200
+    j = r.json()
+    by = {s["station"]: s for s in j["stations"]}
+    assert set(by) == {"Pusa", "Two only", "Old"}  # station without coordinates dropped
+    assert by["Pusa"]["aqi"] == 237 and by["Pusa"]["category"] == "Poor" and by["Pusa"]["prominent"] == "pm2_5" and not by["Pusa"]["stale"]
+    assert by["Two only"]["aqi"] is None and "three pollutants" in by["Two only"]["reason"]
+    assert by["Old"]["stale"] is True
+    assert j["with_aqi"] == 1
+    assert SECRET not in r.text
+
+
+def test_stations_no_key(monkeypatch):
+    monkeypatch.delenv("DATA_GOV_IN_KEY", raising=False)
+    main._reset_for_tests()
+    r = TestClient(main.app).get("/api/v2/air/stations")
+    assert r.status_code == 502 and "not configured" in r.json()["detail"]["message"]
+
+
+def test_stations_error_scrubs_key(cpcb_client, monkeypatch):
+    monkeypatch.setattr(cpcb, "TRANSPORT", httpx.MockTransport(lambda req: httpx.Response(403, text=f"invalid key {SECRET}")))
+    r = cpcb_client.get("/api/v2/air/stations")
+    assert r.status_code == 502 and SECRET not in r.text and "***" in r.text

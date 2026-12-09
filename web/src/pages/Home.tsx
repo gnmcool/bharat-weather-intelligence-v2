@@ -8,6 +8,7 @@ import GovernmentStateTable from "../modes/GovernmentStateTable";
 import { CurrentWeather, EventsWhen, ForecastPreview, InsightsPreview, Load, RiskSummary, RunLine, Section, useDashboard, WhatToKnow } from "./blocks";
 
 const MapExplorer = lazy(() => import("../map/MapExplorer"));
+const AirNearYou = lazy(() => import("./AirNearYou"));
 const GovernmentIndiaLazy = lazy(() => import("../modes/Government"));
 const IndiaRisksLazy = lazy(() => import("../modes/IndiaRisks"));
 
@@ -39,6 +40,7 @@ function CitizenHome() {
           {(d) => (
             <>
               <CurrentWeather d={d} />
+              <Section title="Air quality near you"><Suspense fallback={<div className="h-[76px] animate-pulse rounded-xl bg-surface" />}><AirNearYou /></Suspense></Section>
               <Section title="What should you know?"><WhatToKnow d={d} /></Section>
               <Section title="When — next 7 days"><EventsWhen /></Section>
               <Section title="Forecast"><ForecastPreview d={d} /></Section>

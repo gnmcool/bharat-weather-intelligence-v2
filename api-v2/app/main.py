@@ -1,8 +1,8 @@
 """Bharat Weather Intelligence V2 API (/api/v2).
 
 A separate service. It reads CORE only through CORE's public /api/v1 over HTTP and never
-changes CORE. Endpoints: /events, /evidence, /region/india/risks, /air/india, /air/point, /health.
-Air quality is not CORE data: it comes from the CAMS model via Open-Meteo (app/air.py).
+changes CORE. Endpoints: /events, /evidence, /region/india/risks, /air/stations, /air/india, /air/point, /health.
+Air quality is not CORE data: CPCB stations via data.gov.in (app/cpcb.py); CAMS model via Open-Meteo (app/air.py).
 """
 from __future__ import annotations
 
@@ -126,18 +126,19 @@ async def air_point(lat: float = Query(..., ge=-90, le=90), lon: float = Query(.
     return _cached_json(out, 3600)
 
 
-@app.get("/api/v2/air/stations/probe")
-async def air_stations_probe():
-    # Temporary: preview-only shape check of the CPCB feed. Removed before merge.
+@app.get("/api/v2/air/stations")
+async def air_stations():
     try:
-        return await cpcb.probe()
+        out = await air.air_cache.get("stations", 1200, cpcb.india_stations)
     except cpcb.StationError as e:
-        raise HTTPException(status_code=502, detail={"error": "CPCB station request failed", "status": e.status, "message": e.message})
+        raise HTTPException(status_code=502, detail={"error": "CPCB station request failed", "status": e.status,
+                                                     "message": e.message, "note": "No substitute data is returned."})
+    return _cached_json(out, 1200)
 
 
 @app.get("/")
 async def root():
-    return {"service": "bwi-api-v2", "version": VERSION, "endpoints": ["/api/v2/health", "/api/v2/events", "/api/v2/evidence", "/api/v2/region/india/risks", "/api/v2/air/india", "/api/v2/air/point"],
+    return {"service": "bwi-api-v2", "version": VERSION, "endpoints": ["/api/v2/health", "/api/v2/events", "/api/v2/evidence", "/api/v2/region/india/risks", "/api/v2/air/stations", "/api/v2/air/india", "/api/v2/air/point"],
             "core_api_base": core.base, "docs": "/docs"}
 
 

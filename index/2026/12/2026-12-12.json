@@ -1,0 +1,290 @@
+{
+ "archive_date_ist": "2026-12-12",
+ "checks": {
+  "checksums": {
+   "core_daily_2026-12-12.parquet": {
+    "downloaded": "aae01b055492243b188d327aa03ac5477ea5e6424a6f8af52b6fb6b81953dd42",
+    "manifest": "aae01b055492243b188d327aa03ac5477ea5e6424a6f8af52b6fb6b81953dd42",
+    "match": true
+   },
+   "core_risks_2026-12-12.parquet": {
+    "downloaded": "1154f4b176755ca5863f3f96db21c2503a2b5a41ae8ebc58d70333fd931d4fcd",
+    "manifest": "1154f4b176755ca5863f3f96db21c2503a2b5a41ae8ebc58d70333fd931d4fcd",
+    "match": true
+   },
+   "e2s_gfs_grid_2026112618.nc": {
+    "downloaded": "a91ec7875ab7525e9c90c45b52748eda446d17ad996419c0bf14ae579aacf9e5",
+    "manifest": "a91ec7875ab7525e9c90c45b52748eda446d17ad996419c0bf14ae579aacf9e5",
+    "match": true
+   },
+   "forecasts_2026-12-12.parquet": {
+    "downloaded": "bac8dcbc7ff4a22f0f9e80f5eaf94979623b8bbbca9e742eb961a985a9fb9341",
+    "manifest": "bac8dcbc7ff4a22f0f9e80f5eaf94979623b8bbbca9e742eb961a985a9fb9341",
+    "match": true
+   },
+   "gap_report_2026-12-12.json": {
+    "match": true
+   },
+   "manifest_2026-12-12.json": {
+    "match": true
+   }
+  },
+  "immutability": {
+   "add_new_asset": {
+    "message": "HTTP 422: Cannot upload assets to an immutable release. (https://uploads.github.com/repos/gnmcool/bharat-weather-intelligence-v2/releases/479098987/assets?label=&name=immutability_probe.txt)",
+    "rejected": true
+   },
+   "delete_asset": {
+    "message": "HTTP 422: Validation Failed (https://api.github.com/repos/gnmcool/bharat-weather-intelligence-v2/releases/assets/868291020)\nCannot delete asset from an immutable release",
+    "rejected": true
+   },
+   "draft": false,
+   "github_immutable_flag": true,
+   "overwrite_asset": {
+    "message": "HTTP 422: Validation Failed (https://api.github.com/repos/gnmcool/bharat-weather-intelligence-v2/releases/assets/868291020)\nCannot delete asset from an immutable release",
+    "rejected": true
+   },
+   "unchanged_after_attempts": true
+  },
+  "ok": true,
+  "published": true,
+  "tag": "archive-daily-2026-12-12"
+ },
+ "gap_report": {
+  "archive_date_ist": "2026-12-12",
+  "collection_errors": [],
+  "expected_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 864,
+   "gfs_global": 1440,
+   "icon_global": 720
+  },
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 47,
+   "retries": 0
+  },
+  "missing": [],
+  "not_provided_by_source": [
+   {
+    "leads": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "model": "ecmwf_ifs025",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   },
+   {
+    "leads": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "model": "icon_global",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   }
+  ],
+  "partial_days_stored": 1296,
+  "present_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 864,
+   "gfs_global": 1440,
+   "icon_global": 720
+  },
+  "problems": [],
+  "publishable": true,
+  "test_injection": "none"
+ },
+ "gap_report_sha256": "19d3b2c635f056998d00fdca3599e21a5a74cb5a38badb2ae005555e088a3ae0",
+ "manifest": {
+  "archive_date_ist": "2026-12-12",
+  "collection_errors": [],
+  "created_utc": "2026-12-12T02:42:44+00:00",
+  "data_licences": [
+   {
+    "attribution": "Weather data by Open-Meteo.com",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Keep this attribution when redistributing these files. Other sources in this archive (CORE output, Earth2Studio GFS grid) are not covered by this entry.",
+    "source": "Open-Meteo forecast API (per-model forecasts and model run metadata)",
+    "source_url": "https://open-meteo.com/"
+   }
+  ],
+  "duration_s": 30.1,
+  "expected": {
+   "core": {
+    "points": 36,
+    "risks_per_point": 11,
+    "source": "https://bharat-weather-intelligence-brown.vercel.app/api/v1/dashboard"
+   },
+   "forecasts": [
+    {
+     "data_end_utc": "2026-12-17T21:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "metadata_ids": [
+      "ecmwf_ifs025"
+     ],
+     "model": "ecmwf_ifs025",
+     "open_meteo_model": "ecmwf_ifs025",
+     "points": 36,
+     "run_available_utc": "2026-12-12T01:05:37+00:00",
+     "run_time_utc": "2026-12-11T18:00:00+00:00",
+     "step_hours": 3,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "data_end_utc": "2026-12-27T19:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "metadata_ids": [
+      "ncep_gfs013",
+      "ncep_gfs025"
+     ],
+     "model": "gfs_global",
+     "open_meteo_model": "gfs_global",
+     "points": 36,
+     "run_available_utc": "2026-12-12T00:27:26+00:00",
+     "run_time_utc": "2026-12-11T18:00:00+00:00",
+     "step_hours": 1,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "data_end_utc": "2026-12-16T19:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "metadata_ids": [
+      "dwd_icon"
+     ],
+     "model": "icon_global",
+     "open_meteo_model": "icon_global",
+     "points": 36,
+     "run_available_utc": "2026-12-11T21:54:03+00:00",
+     "run_time_utc": "2026-12-11T18:00:00+00:00",
+     "step_hours": 1,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "grid_file": "e2s_gfs_grid_2026112618.nc",
+     "model": "e2s_gfs025",
+     "points": 36,
+     "run_time_utc": "2026-11-26T18:00:00+00:00",
+     "variables": [
+      "precip",
+      "tmax",
+      "tmin",
+      "gust_max"
+     ]
+    }
+   ]
+  },
+  "files": [
+   {
+    "bytes": 18226,
+    "kind": "forecasts",
+    "name": "forecasts_2026-12-12.parquet",
+    "rows": 5760,
+    "sha256": "bac8dcbc7ff4a22f0f9e80f5eaf94979623b8bbbca9e742eb961a985a9fb9341"
+   },
+   {
+    "bytes": 9861,
+    "kind": "core_risks",
+    "name": "core_risks_2026-12-12.parquet",
+    "rows": 396,
+    "sha256": "1154f4b176755ca5863f3f96db21c2503a2b5a41ae8ebc58d70333fd931d4fcd"
+   },
+   {
+    "bytes": 5522,
+    "kind": "core_daily",
+    "name": "core_daily_2026-12-12.parquet",
+    "rows": 1440,
+    "sha256": "aae01b055492243b188d327aa03ac5477ea5e6424a6f8af52b6fb6b81953dd42"
+   },
+   {
+    "bytes": 2594892,
+    "kind": "e2s_grid",
+    "name": "e2s_gfs_grid_2026112618.nc",
+    "rows": null,
+    "sha256": "a91ec7875ab7525e9c90c45b52748eda446d17ad996419c0bf14ae579aacf9e5"
+   }
+  ],
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 47,
+   "retries": 0
+  },
+  "lead_day_definition": "valid_date_ist minus the IST calendar date of run_time_utc",
+  "points": 36,
+  "points_file": "archive/points.json",
+  "producer": {
+   "git_sha": "0f99926d97a6cba5f06c844c0858ee3885fcc98e",
+   "run_url": "https://github.com/gnmcool/bharat-weather-intelligence-v2/actions/runs/48920786727",
+   "script": "archive/collect.py",
+   "test_injection": "none"
+  },
+  "run_time_policy": "forecasts table: run_time_utc is the exact model initialisation from Open-Meteo run metadata (checked before and after the request) or the Earth2Studio store issue time; run_time_known is always true. CORE tables record CORE's generated_at; CORE best-match is a blend and has no single run time.",
+  "schema_version": 2
+ },
+ "manifest_sha256": "24c07e6b12130035d08c7f18d74bd3923e4874f1c1391774bc6bdc94656c0a04",
+ "recorded_utc": "2026-12-12T02:43:25+00:00",
+ "release_url": "https://github.com/gnmcool/bharat-weather-intelligence-v2/releases/tag/archive-daily-2026-12-12",
+ "run_id": "48920786727",
+ "status": "published",
+ "tag": "archive-daily-2026-12-12"
+}

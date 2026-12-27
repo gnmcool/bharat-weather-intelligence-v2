@@ -1,0 +1,216 @@
+{
+ "archive_date_ist": "2026-12-27",
+ "checks": null,
+ "gap_report": {
+  "archive_date_ist": "2026-12-27",
+  "collection_errors": [
+   "gfs_global: exact run time could not be established (run changed or grids disagree)"
+  ],
+  "expected_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 1296,
+   "icon_global": 864
+  },
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 57,
+   "retries": 3
+  },
+  "missing": [],
+  "not_provided_by_source": [
+   {
+    "leads": [
+     0
+    ],
+    "model": "ecmwf_ifs025",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   },
+   {
+    "leads": [
+     0,
+     7,
+     8,
+     9
+    ],
+    "model": "icon_global",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   }
+  ],
+  "partial_days_stored": 720,
+  "present_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 1296,
+   "icon_global": 864
+  },
+  "problems": [
+   "3 precip values outside the plausible range 0..1500",
+   "model gfs_global missing entirely",
+   "collection errors: ['gfs_global: exact run time could not be established (run changed or grids disagree)']"
+  ],
+  "publishable": false,
+  "test_injection": "none"
+ },
+ "gap_report_sha256": "3f26b30ab6483102cf77f1bb542117902e3e8bfea8295af72a1bb9d060d38915",
+ "manifest": {
+  "archive_date_ist": "2026-12-27",
+  "collection_errors": [
+   "gfs_global: exact run time could not be established (run changed or grids disagree)"
+  ],
+  "created_utc": "2026-12-27T11:57:49+00:00",
+  "data_licences": [
+   {
+    "attribution": "Weather data by Open-Meteo.com",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Keep this attribution when redistributing these files. Other sources in this archive (CORE output, Earth2Studio GFS grid) are not covered by this entry.",
+    "source": "Open-Meteo forecast API (per-model forecasts and model run metadata)",
+    "source_url": "https://open-meteo.com/"
+   }
+  ],
+  "duration_s": 385.5,
+  "expected": {
+   "core": {
+    "points": 36,
+    "risks_per_point": 11,
+    "source": "https://bharat-weather-intelligence-brown.vercel.app/api/v1/dashboard"
+   },
+   "forecasts": [
+    {
+     "data_end_utc": "2027-01-11T03:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "metadata_ids": [
+      "ecmwf_ifs025"
+     ],
+     "model": "ecmwf_ifs025",
+     "open_meteo_model": "ecmwf_ifs025",
+     "points": 36,
+     "run_available_utc": "2026-12-27T08:07:09+00:00",
+     "run_time_utc": "2026-12-27T00:00:00+00:00",
+     "step_hours": 3,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "data_end_utc": "2027-01-03T13:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "metadata_ids": [
+      "dwd_icon"
+     ],
+     "model": "icon_global",
+     "open_meteo_model": "icon_global",
+     "points": 36,
+     "run_available_utc": "2026-12-27T07:32:14+00:00",
+     "run_time_utc": "2026-12-27T00:00:00+00:00",
+     "step_hours": 1,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "grid_file": "e2s_gfs_grid_2026112618.nc",
+     "model": "e2s_gfs025",
+     "points": 36,
+     "run_time_utc": "2026-11-26T18:00:00+00:00",
+     "variables": [
+      "precip",
+      "tmax",
+      "tmin",
+      "gust_max"
+     ]
+    }
+   ]
+  },
+  "files": [
+   {
+    "bytes": 16436,
+    "kind": "forecasts",
+    "name": "forecasts_2026-12-27.parquet",
+    "rows": 4320,
+    "sha256": "3cb1a85a8b32dab509b8818dbe02bca223493358593a1ff8e794eaf15c0cb530"
+   },
+   {
+    "bytes": 10076,
+    "kind": "core_risks",
+    "name": "core_risks_2026-12-27.parquet",
+    "rows": 396,
+    "sha256": "9c9459ddb244cea83eb1fc477ea367e8163714c32ccb867982bd6d529d1db073"
+   },
+   {
+    "bytes": 5505,
+    "kind": "core_daily",
+    "name": "core_daily_2026-12-27.parquet",
+    "rows": 1440,
+    "sha256": "94eb6fae0add282fa8db23f566a31770e44dc7863f1200b86a86eeccbdac40a9"
+   },
+   {
+    "bytes": 2594892,
+    "kind": "e2s_grid",
+    "name": "e2s_gfs_grid_2026112618.nc",
+    "rows": null,
+    "sha256": "999c8a760b9fc6685512268e9c0e9a61955c839f0fdf0dfef35b357170b4e4c9"
+   }
+  ],
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 57,
+   "retries": 3
+  },
+  "lead_day_definition": "valid_date_ist minus the IST calendar date of run_time_utc",
+  "points": 36,
+  "points_file": "archive/points.json",
+  "producer": {
+   "git_sha": "0f99926d97a6cba5f06c844c0858ee3885fcc98e",
+   "run_url": "https://github.com/gnmcool/bharat-weather-intelligence-v2/actions/runs/52104919242",
+   "script": "archive/collect.py",
+   "test_injection": "none"
+  },
+  "run_time_policy": "forecasts table: run_time_utc is the exact model initialisation from Open-Meteo run metadata (checked before and after the request) or the Earth2Studio store issue time; run_time_known is always true. CORE tables record CORE's generated_at; CORE best-match is a blend and has no single run time.",
+  "schema_version": 2
+ },
+ "manifest_sha256": "651914fd34bc40cd7a251c34b6c85a31a61eb4ca3677ab37410904ede733071f",
+ "recorded_utc": "2026-12-27T12:04:15+00:00",
+ "release_url": null,
+ "run_id": "52104919242",
+ "status": "refused",
+ "tag": null
+}

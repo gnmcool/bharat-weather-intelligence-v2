@@ -1,0 +1,249 @@
+{
+ "archive_date_ist": "2027-01-02",
+ "checks": null,
+ "gap_report": {
+  "archive_date_ist": "2027-01-02",
+  "collection_errors": [],
+  "expected_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 1296,
+   "gfs_global": 1296,
+   "icon_global": 576
+  },
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 47,
+   "retries": 0
+  },
+  "missing": [],
+  "not_provided_by_source": [
+   {
+    "leads": [
+     0
+    ],
+    "model": "ecmwf_ifs025",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   },
+   {
+    "leads": [
+     0
+    ],
+    "model": "gfs_global",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   },
+   {
+    "leads": [
+     0,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "model": "icon_global",
+    "reason": "outside the run's full-day coverage (partial or beyond its last valid time)"
+   }
+  ],
+  "partial_days_stored": 1152,
+  "present_counts": {
+   "e2s_gfs025": 1440,
+   "ecmwf_ifs025": 1296,
+   "gfs_global": 1296,
+   "icon_global": 576
+  },
+  "problems": [
+   "1 precip values outside the plausible range 0..1500"
+  ],
+  "publishable": false,
+  "test_injection": "none"
+ },
+ "gap_report_sha256": "5d5ebf3cb5c1db1a3c5466b89925fa411d7f7dac3d54e38146f0688e17fa9d5a",
+ "manifest": {
+  "archive_date_ist": "2027-01-02",
+  "collection_errors": [],
+  "created_utc": "2027-01-02T12:32:01+00:00",
+  "data_licences": [
+   {
+    "attribution": "Weather data by Open-Meteo.com",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Keep this attribution when redistributing these files. Other sources in this archive (CORE output, Earth2Studio GFS grid) are not covered by this entry.",
+    "source": "Open-Meteo forecast API (per-model forecasts and model run metadata)",
+    "source_url": "https://open-meteo.com/"
+   }
+  ],
+  "duration_s": 27.4,
+  "expected": {
+   "core": {
+    "points": 36,
+    "risks_per_point": 11,
+    "source": "https://bharat-weather-intelligence-brown.vercel.app/api/v1/dashboard"
+   },
+   "forecasts": [
+    {
+     "data_end_utc": "2027-01-17T03:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "metadata_ids": [
+      "ecmwf_ifs025"
+     ],
+     "model": "ecmwf_ifs025",
+     "open_meteo_model": "ecmwf_ifs025",
+     "points": 36,
+     "run_available_utc": "2027-01-02T08:02:50+00:00",
+     "run_time_utc": "2027-01-02T00:00:00+00:00",
+     "step_hours": 3,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "data_end_utc": "2027-01-18T07:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "metadata_ids": [
+      "ncep_gfs013",
+      "ncep_gfs025"
+     ],
+     "model": "gfs_global",
+     "open_meteo_model": "gfs_global",
+     "points": 36,
+     "run_available_utc": "2027-01-02T11:30:53+00:00",
+     "run_time_utc": "2027-01-02T06:00:00+00:00",
+     "step_hours": 1,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "data_end_utc": "2027-01-07T07:00:00+00:00",
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "metadata_ids": [
+      "dwd_icon"
+     ],
+     "model": "icon_global",
+     "open_meteo_model": "icon_global",
+     "points": 36,
+     "run_available_utc": "2027-01-02T11:14:28+00:00",
+     "run_time_utc": "2027-01-02T06:00:00+00:00",
+     "step_hours": 1,
+     "variables": [
+      "tmax",
+      "tmin",
+      "precip",
+      "gust_max"
+     ]
+    },
+    {
+     "expected_leads": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "grid_file": "e2s_gfs_grid_2026112618.nc",
+     "model": "e2s_gfs025",
+     "points": 36,
+     "run_time_utc": "2026-11-26T18:00:00+00:00",
+     "variables": [
+      "precip",
+      "tmax",
+      "tmin",
+      "gust_max"
+     ]
+    }
+   ]
+  },
+  "files": [
+   {
+    "bytes": 18220,
+    "kind": "forecasts",
+    "name": "forecasts_2027-01-02.parquet",
+    "rows": 5760,
+    "sha256": "831cbcc7f47a81c4aa060fc9840de0ae9661ba647b438f6ee533d9287966b46b"
+   },
+   {
+    "bytes": 10013,
+    "kind": "core_risks",
+    "name": "core_risks_2027-01-02.parquet",
+    "rows": 396,
+    "sha256": "ff34cfadd9ecdfb518a5c66bf227cfa76ec37d6ef76a3ba503a5117ef1d1c36a"
+   },
+   {
+    "bytes": 5496,
+    "kind": "core_daily",
+    "name": "core_daily_2027-01-02.parquet",
+    "rows": 1440,
+    "sha256": "8c60e571dc654dbdd4128dd3307d35569323c165fae1bb9e75cd62fd46ddf6bd"
+   },
+   {
+    "bytes": 2594892,
+    "kind": "e2s_grid",
+    "name": "e2s_gfs_grid_2026112618.nc",
+    "rows": null,
+    "sha256": "fb1fce6626375bc53717c585667fe9c38b3db1efa4aaaea987f7cfef25c9f782"
+   }
+  ],
+  "http": {
+   "http_errors": 0,
+   "network_errors": 0,
+   "rate_limited": 0,
+   "requests": 47,
+   "retries": 0
+  },
+  "lead_day_definition": "valid_date_ist minus the IST calendar date of run_time_utc",
+  "points": 36,
+  "points_file": "archive/points.json",
+  "producer": {
+   "git_sha": "0f99926d97a6cba5f06c844c0858ee3885fcc98e",
+   "run_url": "https://github.com/gnmcool/bharat-weather-intelligence-v2/actions/runs/53297772393",
+   "script": "archive/collect.py",
+   "test_injection": "none"
+  },
+  "run_time_policy": "forecasts table: run_time_utc is the exact model initialisation from Open-Meteo run metadata (checked before and after the request) or the Earth2Studio store issue time; run_time_known is always true. CORE tables record CORE's generated_at; CORE best-match is a blend and has no single run time.",
+  "schema_version": 2
+ },
+ "manifest_sha256": "c7ea7607d2e51f34a13db06b3842a526fd9807f3a5d9e2021c3e6ef01683e326",
+ "recorded_utc": "2027-01-02T12:32:29+00:00",
+ "release_url": null,
+ "run_id": "53297772393",
+ "status": "refused",
+ "tag": null
+}
